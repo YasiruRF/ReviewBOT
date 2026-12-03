@@ -1,0 +1,39 @@
+# ReviewBot — Implementation Checklist
+
+- [x] **Pre-Work:** Specification saved (`MASTER_SPEC.md`) & Red Team / Blue Team Architecture (`docs/ARCHITECTURE_AND_PLAN.md`)
+- [x] **Phase 1: Foundation**
+  - [x] Project structure (`pyproject.toml`, `.env.example`, `Dockerfile`, `docker-compose.yml`)
+  - [x] Core config, structured logging with secret redaction, Fernet encryption
+  - [x] SQLAlchemy 2.0 models (Users, Installations, Repositories, AIProviders, PullRequests, ReviewSessions, Findings, WebhookDeliveries) + Alembic migration (`0001_initial_schema.py`)
+  - [x] GitHub App JWT & installation token authentication
+  - [x] FastAPI app, `/health`, HMAC-SHA256 webhook verification, payload limit & rate-limit middleware, delivery deduplication
+  - [x] Phase 1 unit & security tests passing
+- [x] **Phase 2: AI Integration & Engine Core**
+  - [x] Provider abstraction (`base.py`, `registry.py`) & NVIDIA NIM provider (`nvidia.py`)
+  - [x] `.reviewbot.yml` parser & strict Pydantic validator (`app/engine/config.py`)
+  - [x] Prompt builder with nonce-based prompt-injection defense for all 6 review categories (`app/engine/prompts/builder.py`)
+  - [x] Strict response validator & normalizer (`app/engine/validators.py`)
+  - [x] BYOK Provider REST API endpoints (tenant-scoped, masked key hints, server-side connection test)
+  - [x] Phase 2 unit, mocked NVIDIA integration & prompt-injection tests passing
+- [x] **Phase 3: GitHub Reviews**
+  - [x] PR diff & surrounding code context fetcher (`pull_requests.py`, `diffs.py`)
+  - [x] Unified diff parser & valid right-side line mapper + binary/lockfile filter
+  - [x] Review engine orchestrator (`orchestrator.py`, `context_builder.py`, `reporter.py`)
+  - [x] Inline comment & concise PR summary publisher (`reviews.py`, `event: COMMENT` only)
+  - [x] Phase 3 integration & E2E mocked PR review tests passing
+- [x] **Phase 4: Reliability & Incremental Reviews**
+  - [x] Celery worker app & background review task (`workers/celery_app.py`, `workers/tasks.py`)
+  - [x] Distributed PR/commit lock & commit-level idempotency (`workers/locks.py`)
+  - [x] Stable line-independent fingerprinting & duplicate suppression (`engine/deduplication.py`)
+  - [x] Incremental reviews on `synchronize` (`before...after`) + finding resolution
+  - [x] Retry handling, rate-limit awareness, security hardening tests
+  - [x] Phase 4 tests passing
+- [x] **Phase 5: Dashboard**
+  - [x] Backend Auth (GitHub OAuth + JWT) & Dashboard API endpoints (Overview, Installations, Repos, Providers + test connection, Review History, Settings)
+  - [x] Next.js + TypeScript + Tailwind CSS application (`dashboard/`)
+  - [x] Pages: Overview, Repositories, AI Providers, Review History, Settings
+  - [x] Frontend typecheck & production build verified
+- [x] **Final Verification**
+  - [x] Full backend `pytest` suite (17/17 passing) & `ruff` lint clean
+  - [x] Dashboard `npm run typecheck && npm run build` passes
+  - [x] Setup & configuration documentation (`README.md`) complete
